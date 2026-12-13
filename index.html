@@ -37,6 +37,8 @@ button.ghost{background:transparent;color:var(--rose2);border:2px solid var(--ro
 </head>
 <body>
 <canvas id="petals" aria-hidden="true"></canvas>
+<audio id="lagu" src="lagu.mp3" preload="auto" loop></audio>
+<button id="music" aria-label="Jeda lagu"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="mlabel">Jeda lagu</span></button>
 
 <style>
 #hero{min-height:100svh;display:grid;place-items:center;text-align:center;padding-top:40px;background:radial-gradient(ellipse 70% 55% at 50% 62%,#5a1f47 0%,var(--bg) 70%)}
@@ -59,9 +61,13 @@ button.ghost{background:transparent;color:var(--rose2);border:2px solid var(--ro
 #wish{font-family:"Dancing Script",cursive;font-size:clamp(28px,5vw,40px);color:var(--rose2);opacity:0;transform:translateY(10px);transition:1s}
 #wish.on{opacity:1;transform:none}
 .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-#player{max-width:480px;margin:18px auto 0;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px #0008;aspect-ratio:16/9;background:#000}
-#player:empty{display:none}
-#player iframe{width:100%;height:100%;border:0;display:block}
+#music{position:fixed;right:16px;bottom:16px;z-index:60;display:none;align-items:center;gap:8px;padding:10px 18px;box-shadow:0 10px 30px #0008}
+#music.on{display:flex}
+#music .eq{display:inline-flex;gap:3px;align-items:flex-end;height:16px}
+#music .eq i{width:3px;background:#3b0a26;border-radius:2px;animation:eq .9s ease-in-out infinite alternate}
+#music .eq i:nth-child(2){animation-delay:-.3s}#music .eq i:nth-child(3){animation-delay:-.6s}
+#music.paused .eq i{animation:none;height:4px}
+@keyframes eq{from{height:4px}to{height:16px}}
 #more{display:inline-block;margin-top:22px;color:var(--mute);text-decoration:none;font-size:15px}
 </style>
 <section id="hero">
@@ -93,7 +99,6 @@ button.ghost{background:transparent;color:var(--rose2);border:2px solid var(--ro
   <div class="btns" id="btns">
    <button id="blowAll">Tiup lilinnya</button>
   </div>
-  <div id="player"></div>
   <p id="wish">Semoga semua doamu terkabul, sayang.</p>
   <a id="more" href="#foto">Gulir ke bawah, masih ada kejutan</a>
  </div>
@@ -305,7 +310,6 @@ function build(){
   });
   $('#hint').textContent='Ketuk lilin angka 33-nya';
   $('#wish').classList.remove('on');
-  $('#player').innerHTML='';
   $('#btns').innerHTML='<button id="blowAll">Tiup lilinnya</button>';
   $('#blowAll').onclick=()=>[...cg.children].forEach((g,i)=>setTimeout(()=>g.dispatchEvent(new Event('click')),i*220));
 }
@@ -326,10 +330,16 @@ function celebrate(){
 }
 $('#replay').onclick=()=>{build();$('#hero').scrollIntoView()};
 
-/* ---------- song: Jamrud - Selamat Ulang Tahun (YouTube embed) ---------- */
+/* ---------- song: Jamrud - Selamat Ulang Tahun (lagu.mp3) ---------- */
+const au=$('#lagu'),mb=$('#music');
+function setBtn(){const p=au.paused;mb.classList.toggle('paused',p);$('#mlabel').textContent=p?'Putar lagu':'Jeda lagu';mb.setAttribute('aria-label',p?'Putar lagu':'Jeda lagu')}
 function song(){
-  $('#player').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/IzvZ0gOXiNA?autoplay=1&playsinline=1&rel=0" title="Jamrud - Selamat Ulang Tahun" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  mb.classList.add('on');
+  try{au.currentTime=0;const pr=au.play();if(pr)pr.then(setBtn).catch(setBtn)}catch(e){}
+  setBtn();
 }
+mb.onclick=()=>{au.paused?au.play().then(setBtn).catch(setBtn):au.pause();setBtn()};
+au.addEventListener('play',setBtn);au.addEventListener('pause',setBtn);
 
 /* ---------- letter ---------- */
 const letter=[
