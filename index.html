@@ -38,6 +38,24 @@ button.ghost{background:transparent;color:var(--rose2);border:2px solid var(--ro
 <body>
 <canvas id="petals" aria-hidden="true"></canvas>
 <audio id="lagu" src="lagu.mp3" preload="auto" loop></audio>
+<style>
+#intro{position:fixed;inset:0;z-index:80;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse 70% 50% at 50% 50%,#5a1f47,#2a0f24 75%);transition:opacity .9s,visibility .9s}
+#intro.gone{opacity:0;visibility:hidden}
+#intro .h{width:110px;height:110px;margin:0 auto 18px;animation:beat 1.3s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(.97)}45%{transform:scale(1.08)}}
+#intro p{margin:0;color:var(--mute)}
+#intro .t{font:700 clamp(36px,8vw,56px)/1.1 "Dancing Script",cursive;color:var(--rose2);margin:6px 0 10px}
+#intro button{margin-top:26px;font-size:18px;padding:14px 30px}
+</style>
+<div id="intro" role="dialog" aria-label="Pembuka">
+ <div>
+  <svg class="h" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88C14 62 4 42 14 26c9-14 28-12 36 4 8-16 27-18 36-4 10 16 0 36-36 62z" fill="#ff5d8f"/><path d="M28 30c-6 2-9 8-8 14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/></svg>
+  <p>Untuk istriku tercinta</p>
+  <p class="t">Ada kejutan kecil untukmu</p>
+  <p>Nyalakan suara HP-mu dulu ya, sayang</p>
+  <button id="open">Buka kejutannya</button>
+ </div>
+</div>
 <button id="music" aria-label="Jeda lagu"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="mlabel">Jeda lagu</span></button>
 
 <style>
@@ -335,11 +353,14 @@ const au=$('#lagu'),mb=$('#music');
 function setBtn(){const p=au.paused;mb.classList.toggle('paused',p);$('#mlabel').textContent=p?'Putar lagu':'Jeda lagu';mb.setAttribute('aria-label',p?'Putar lagu':'Jeda lagu')}
 function song(){
   mb.classList.add('on');
-  try{au.currentTime=0;const pr=au.play();if(pr)pr.then(setBtn).catch(setBtn)}catch(e){}
+  if(!au.paused){setBtn();return}
+  try{const pr=au.play();if(pr)pr.then(setBtn).catch(setBtn)}catch(e){}
   setBtn();
 }
 mb.onclick=()=>{au.paused?au.play().then(setBtn).catch(setBtn):au.pause();setBtn()};
 au.addEventListener('play',setBtn);au.addEventListener('pause',setBtn);
+$('#open').onclick=()=>{song();$('#intro').classList.add('gone');document.body.style.overflow='';burst(70)};
+document.body.style.overflow='hidden';
 
 /* ---------- letter ---------- */
 const letter=[
