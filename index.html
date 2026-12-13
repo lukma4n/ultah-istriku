@@ -59,6 +59,9 @@ button.ghost{background:transparent;color:var(--rose2);border:2px solid var(--ro
 #wish{font-family:"Dancing Script",cursive;font-size:clamp(28px,5vw,40px);color:var(--rose2);opacity:0;transform:translateY(10px);transition:1s}
 #wish.on{opacity:1;transform:none}
 .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#player{max-width:480px;margin:18px auto 0;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px #0008;aspect-ratio:16/9;background:#000}
+#player:empty{display:none}
+#player iframe{width:100%;height:100%;border:0;display:block}
 #more{display:inline-block;margin-top:22px;color:var(--mute);text-decoration:none;font-size:15px}
 </style>
 <section id="hero">
@@ -90,6 +93,7 @@ button.ghost{background:transparent;color:var(--rose2);border:2px solid var(--ro
   <div class="btns" id="btns">
    <button id="blowAll">Tiup lilinnya</button>
   </div>
+  <div id="player"></div>
   <p id="wish">Semoga semua doamu terkabul, sayang.</p>
   <a id="more" href="#foto">Gulir ke bawah, masih ada kejutan</a>
  </div>
@@ -301,6 +305,7 @@ function build(){
   });
   $('#hint').textContent='Ketuk lilin angka 33-nya';
   $('#wish').classList.remove('on');
+  $('#player').innerHTML='';
   $('#btns').innerHTML='<button id="blowAll">Tiup lilinnya</button>';
   $('#blowAll').onclick=()=>[...cg.children].forEach((g,i)=>setTimeout(()=>g.dispatchEvent(new Event('click')),i*220));
 }
@@ -314,24 +319,16 @@ function out(g,x,top){
 }
 function celebrate(){
   $('#wish').classList.add('on');
-  $('#btns').innerHTML='<button id="song">Putar lagu ulang tahun</button><button class="ghost" id="again">Nyalakan lagi</button>';
-  $('#song').onclick=song;$('#again').onclick=build;
+  song();
+  $('#btns').innerHTML='<button class="ghost" id="again">Nyalakan lilinnya lagi</button>';
+  $('#again').onclick=build;
   burst();
 }
 $('#replay').onclick=()=>{build();$('#hero').scrollIntoView()};
 
-/* ---------- song (Happy Birthday melody, WebAudio) ---------- */
-let ac;
+/* ---------- song: Jamrud - Selamat Ulang Tahun (YouTube embed) ---------- */
 function song(){
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){return}
-  const N={G4:392,A4:440,B4:493.9,C5:523.3,D5:587.3,E5:659.3,F5:698.5,G5:784};
-  const m=[['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',2.5]];
-  let t=ac.currentTime+.1;const b=.42;
-  m.forEach(([n,d])=>{
-    const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=N[n];
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d*b*.98);
-    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*b);t+=d*b;
-  });
+  $('#player').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/IzvZ0gOXiNA?autoplay=1&playsinline=1&rel=0" title="Jamrud - Selamat Ulang Tahun" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
 }
 
 /* ---------- letter ---------- */
